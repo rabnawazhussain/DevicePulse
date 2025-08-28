@@ -14,17 +14,17 @@ namespace DevicePulse.Domain.Entities
         public AccelerationData Acceleration { get; set; }
         public BatteryData Battery { get; set; }
         public GpsData Gps { get; set; }
-        public NetworkData Network { get; set; }
+      
 
         public TelemetryReading(Guid deviceId, DateTime timestamp,
-            AccelerationData acceleration, BatteryData battery, GpsData gps, NetworkData network)
+            AccelerationData acceleration, BatteryData battery, GpsData gps)
         {
             DeviceId = deviceId;
             Timestamp = timestamp;
             Acceleration = acceleration;
             Battery = battery;
             Gps = gps;
-            Network = network;
+ 
         }
 
         public TelemetryReading() { }
