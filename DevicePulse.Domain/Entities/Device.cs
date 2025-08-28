@@ -18,7 +18,7 @@ namespace DevicePulse.Domain.Entities
         public AccelerationStatus Acceleration { get; set; } = new();
         public BatteryStatus Battery { get; set; } = new();
         public GpsStatus Gps { get; set; } = new();
-        public NetworkStatus Network { get; set; } = new();
+        //public NetworkStatus Network { get; set; } = new();
 
         // Internal collections
         private readonly List<TelemetryReading> _telemetryReadings = new();

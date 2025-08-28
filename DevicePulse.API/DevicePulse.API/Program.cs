@@ -1,6 +1,8 @@
 using Serilog;
 using DevicePulse.Application;
 using DevicePulse.Infrastructure;
+using DevicePulse.Infrastructure.Persistance;
+using Microsoft.EntityFrameworkCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -40,7 +42,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
-
+builder.Services.AddDbContext<DevicePulseDbContext>(opt =>
+    opt.UseSqlServer(builder.Configuration.GetConnectionString("DevicePulse")));
 
 var app = builder.Build();
 

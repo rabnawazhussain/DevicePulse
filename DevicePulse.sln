@@ -11,7 +11,12 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevicePulse.Application", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevicePulse.Infrastructure", "DevicePulse.Infrastructure\DevicePulse.Infrastructure.csproj", "{A7C8E608-D59C-48ED-ABB9-2A968A74CC8F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevicePulse.API", "DevicePulse.API\DevicePulse.API\DevicePulse.API.csproj", "{189A474A-0817-4B84-9611-2B55C89380EC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DevicePulse.API", "DevicePulse.API\DevicePulse.API\DevicePulse.API.csproj", "{189A474A-0817-4B84-9611-2B55C89380EC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{207F7022-A198-4826-A1DD-35110099BD8B}"
+	ProjectSection(SolutionItems) = preProject
+		README.md = README.md
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

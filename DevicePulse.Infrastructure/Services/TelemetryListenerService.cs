@@ -3,6 +3,7 @@ using DevicePulse.API.model;
 using DevicePulse.Application.Features.Devices.Commands.ProcessTelemetry;
 using DevicePulse.Domain.ValueObjects;
 using MediatR;
+using Microsoft.Azure.Devices;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -19,11 +20,13 @@ namespace DevicePulse.Infrastructure.Services
         private readonly IMediator _mediator;
         private readonly ILogger<TelemetryListenerService> _logger;
         private readonly IServiceProvider _serviceProvider;
+        private readonly RegistryManager _registryManager;
 
         private readonly ConcurrentDictionary<Guid, TelemetryDto> _telemetryBuffer = new();
         public TelemetryListenerService(
             IOptions<AzureIoTHubOptions> options,
             IServiceProvider serviceProvider,
+            RegistryManager registryManager,
             IMediator mediator,
             ILogger<TelemetryListenerService> logger)
         {
@@ -35,7 +38,7 @@ namespace DevicePulse.Infrastructure.Services
                 cfg.EventHubName);
 
             _serviceProvider = serviceProvider;
-
+            _registryManager = registryManager;
             _mediator = mediator;
             _logger = logger;
         }
@@ -51,6 +54,18 @@ namespace DevicePulse.Infrastructure.Services
                 {
                     // Get Device ID from IoT Hub system properties
                     var deviceIdStr = partitionEvent.Data.SystemProperties["iothub-connection-device-id"]?.ToString();
+                    var deviceName = "${deviceIdStr}";
+                    var twin = await _registryManager.GetTwinAsync(deviceIdStr, stoppingToken);
+                    if (twin != null)
+                    {
+                        string manufacturer = twin?.Properties?.Reported?["device_info"]?["manufacturer"]?.ToString()!;
+                        string model = twin?.Properties?.Reported?["device_info"]?["model"]?.ToString()!;
+
+                         deviceName = !string.IsNullOrEmpty(manufacturer) && !string.IsNullOrEmpty(model)
+                            ? $"{manufacturer} {model}"
+                            : deviceIdStr!;
+
+                    }
                     if (string.IsNullOrWhiteSpace(deviceIdStr) || !Guid.TryParse(deviceIdStr, out Guid deviceId))
                     {
                         _logger.LogWarning("Invalid or missing deviceId: {DeviceId}", deviceIdStr);
@@ -101,7 +116,7 @@ namespace DevicePulse.Infrastructure.Services
                                 {
                                     telemetry.Gps = new GpsData
                                     {
-                                        Latitude = lat.GetDouble(),
+                                         Latitude = lat.GetDouble(),
                                         Longitude = lon.GetDouble()
                                     };
                                 } else
@@ -124,7 +139,7 @@ namespace DevicePulse.Infrastructure.Services
                         //"[TelemetryListenerService] : Sending command telemetry for device {DeviceId}: {@Telemetry}",
                         //deviceId,
                         //telemetry);
-                        var command = new ProcessTelemetryCommand(deviceId, "Mi 11T Pro", telemetry);
+                        var command = new ProcessTelemetryCommand(deviceId, deviceName, telemetry);
                         using (var scope = _serviceProvider.CreateScope())
                         {
                             var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();

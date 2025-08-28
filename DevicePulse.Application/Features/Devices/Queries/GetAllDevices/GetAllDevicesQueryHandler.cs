@@ -1,5 +1,6 @@
 ﻿using DevicePulse.Application.Contracts;
 using DevicePulse.Application.Features.Devices.Queries.GetDeviceByIdQuery;
+using DevicePulse.Domain.Entities;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
@@ -24,18 +25,26 @@ namespace DevicePulse.Application.Features.Devices.Queries.GetAllDevices
         {
             var devices = await _deviceRepository.GetAllAsync(); // assuming repo method returns List<Device>
 
-            return devices.Select(d =>
+            return devices.Select(d => new DeviceDto
             {
-                var lastReading = d.TelemetryReadings.OrderByDescending(t => t.Timestamp).FirstOrDefault();
-                return new DeviceDto
+                DeviceId = d.DeviceId,
+                Name = d.Name,
+
+                Acceleration = new DeviceDto.AccelerationData
                 {
-                    DeviceId = d.DeviceId,
-                    Name = d.Name,
-                    Acceleration = lastReading?.Acceleration,
-                    Battery = lastReading?.Battery,
-                    Gps = lastReading?.Gps,
-                    LastUpdated = lastReading?.Timestamp ?? default
-                };
+                    AccelerationX = d.Acceleration.X,
+                    AccelerationY = d.Acceleration.Y,
+                    AccelerationZ = d.Acceleration.Z
+                },
+                Battery = new DeviceDto.BatteryData
+                {
+                    BatteryLevel = d.Battery.Level
+                },
+                Gps = new DeviceDto.GpsData
+                {
+                    GpsLatitude = d.Gps.Latitude,
+                    GpsLongitude = d.Gps.Longitude
+                }
             }).ToList();
         }
     }

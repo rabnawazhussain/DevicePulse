@@ -18,6 +18,10 @@ namespace DevicePulse.Infrastructure
         {
             services.Configure<AzureIoTHubOptions>(config.GetSection("AzureIoTHub"));
 
+            services.AddSingleton(sp =>
+           Microsoft.Azure.Devices.RegistryManager.CreateFromConnectionString(
+            config.GetSection("AzureIoTHub")["ServiceConnectionString"]));
+
             services.AddHostedService<TelemetryListenerService>();
 
             services.AddSingleton<IDeviceNotificationService>(sp =>
@@ -27,7 +31,7 @@ namespace DevicePulse.Infrastructure
                 return new DeviceNotificationService(options.ServiceConnectionString, logger);
             });
 
-            services.AddScoped<IDeviceRepository, InMemoryDeviceRepository>();
+            services.AddScoped<IDeviceRepository, EfDeviceRepository>();
             services.AddMediatR(cfg =>
             {
                 cfg.RegisterServicesFromAssembly(typeof(ProcessTelemetryCommand).Assembly); // Application layer
